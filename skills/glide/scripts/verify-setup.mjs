@@ -28,12 +28,16 @@ const isNext = Boolean(deps['next']);
 const isAstro = Boolean(deps['astro']);
 
 // Check framework / bundler
+// Without a local framework dependency, keep checking all supported configs.
+let configPrefix = '';
 if (isNext) {
   console.log('✅ Next.js detected:', deps['next']);
   console.log('ℹ️ Next.js uses plugin-free attach mode: run npx @srivarsank/glide 3000');
 } else if (isAstro) {
+  configPrefix = 'astro.';
   console.log('✅ Astro detected:', deps['astro']);
 } else if (deps['vite']) {
+  configPrefix = 'vite.';
   console.log('✅ Vite detected:', deps['vite']);
 } else {
   console.warn('⚠️ Vite not found in package.json. Glide is optimized for Vite projects.');
@@ -61,6 +65,7 @@ if (!isNext) {
 
   let pluginFound = false;
   for (const cand of configCandidates) {
+    if (!cand.startsWith(configPrefix)) continue;
     const p = path.join(projectRoot, cand);
     if (fs.existsSync(p)) {
       const content = fs.readFileSync(p, 'utf-8');
